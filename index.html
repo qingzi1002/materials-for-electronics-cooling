@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Materials for Electronics Cooling</title>
+<meta name="description" content="Thermal properties of common cooling fluids, cold plate metals, thermal interface materials and ceramics for electronics cooling.">
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1b2430;--mute:#5d6b7c;--line:#e2e6ec;--accent:#0b6bcb;--accent2:#e8f1fc;--bar:#2a8fd8}
+  @media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#171e27;--ink:#e6ebf2;--mute:#93a1b3;--line:#273140;--accent:#5aa9f5;--accent2:#1c2a3b;--bar:#3f9de6}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{padding:32px 20px 20px;max-width:1100px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:28px;letter-spacing:-.3px}
+  header p{margin:0;color:var(--mute);max-width:70ch}
+  main{max-width:1100px;margin:0 auto;padding:0 20px 48px}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+  .tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .tab{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px;border-radius:999px;cursor:pointer;font:inherit}
+  .tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  input[type=search]{margin-left:auto;padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;min-width:200px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px}
+  .card h2{margin:0 0 4px;font-size:19px}
+  .blurb{color:var(--mute);margin:0 0 14px}
+  .wrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:720px}
+  th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;white-space:normal;min-width:190px}
+  th{font-weight:600;font-size:13px;color:var(--mute);cursor:pointer;user-select:none;vertical-align:bottom}
+  th small{display:block;font-weight:400;opacity:.8}
+  th.sorted{color:var(--accent)}
+  th.sorted::after{content:" ▲"}
+  th.sorted.desc::after{content:" ▼"}
+  td.derived{color:var(--mute)}
+  tr:hover td{background:var(--accent2)}
+  .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--accent2);color:var(--accent);margin-left:6px;vertical-align:middle}
+  .note{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;font-weight:400}
+  .chart h3{font-size:14px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+  .chart select{font:inherit;margin-left:8px;padding:3px 6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+  .row{display:grid;grid-template-columns:minmax(120px,240px) 1fr 110px;gap:10px;align-items:center;margin:5px 0;font-size:13px}
+  .track{background:var(--accent2);border-radius:4px;height:16px;position:relative}
+  .fill{background:var(--bar);height:100%;border-radius:4px;min-width:2px}
+  .range{position:absolute;top:0;height:100%;background:var(--bar);border-radius:4px;opacity:.9}
+  .val{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+  footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--mute);font-size:13px}
+  footer a{color:var(--accent)}
+  @media(max-width:600px){.row{grid-template-columns:90px 1fr 80px}input[type=search]{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Materials for Electronics Cooling</h1>
+  <p>A quick-reference of common cooling fluids, cold plate metals, thermal interface materials and ceramics, with the thermal properties you need for first-pass design: density, specific heat, thermal conductivity, viscosity and more.</p>
+</header>
+<main>
+  <div class="controls">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <input type="search" id="q" placeholder="Search materials…" aria-label="Search materials">
+  </div>
+  <div id="view"></div>
+</main>
+<footer>
+  <p><strong>Notes:</strong> Values are typical/nominal near room temperature (20–25 °C) compiled from common handbook and manufacturer data; they vary with grade, temperature, composition and supplier. Ranges are shown as min–max. TIM numbers are bulk conductivity claims from datasheets; real interface resistance also depends on BLT, pressure and surface finish. Derived columns (ρ·cp, Prandtl number, diffusivity, k/ρ) are computed from the table values using range midpoints. Always check the supplier datasheet before design decisions.</p>
+</footer>
+<script src="data.js"></script>
+<script>
+const mid = v => v == null ? null : Array.isArray(v) ? (v[0] + v[1]) / 2 : v;
+function fmtNum(x){
+  if (x == null || isNaN(x)) return "—";
+  const a = Math.abs(x);
+  if (a >= 1000) return Math.round(x).toLocaleString("en-US");
+  if (a >= 100) return x.toFixed(0);
+  if (a >= 10) return x.toFixed(1).replace(/\.0$/, "");
+  if (a >= 1) return x.toFixed(2).replace(/\.?0+$/, "");
+  return x.toPrecision(2).replace(/\.?0+$/, "");
+}
+function fmt(v){
+  if (v == null) return "—";
+  if (typeof v === "string") return v;
+  if (Array.isArray(v)) return fmtNum(v[0]) + "–" + fmtNum(v[1]);
+  return fmtNum(v);
+}
+function derive(item, key){
+  const rho = mid(item.rho), cp = mid(item.cp), k = mid(item.k), mu = mid(item.mu);
+  switch(key){
+    case "rhocp": return rho && cp ? rho * cp / 1e6 : null;
+    case "pr": return mu && cp && k ? (mu / 1000) * cp / k : null;
+    case "alpha": return rho && cp && k ? k / (rho * cp) * 1e6 : null;
+    case "kd": return rho && k ? k / rho : null;
+  }
+}
+const val = (item, col) => col.derived ? derive(item, col.key) : item[col.key];
+
+let state = { cat: CATEGORIES[0].id, sort: null, desc: true, q: "", chartKey: {} };
+
+function render(){
+  const cat = CATEGORIES.find(c => c.id === state.cat);
+  document.getElementById("tabs").innerHTML = CATEGORIES.map(c =>
+    `<button class="tab" role="tab" aria-selected="${c.id === state.cat}" data-id="${c.id}">${c.name.split(" & ")[0].replace("Thermal Interface Materials (TIM)","TIM").replace("Substrates, Ceramics","Ceramics")}</button>`).join("");
+
+  let items = cat.items.filter(i => (i.name + " " + i.type + " " + (i.note||"")).toLowerCase().includes(state.q.toLowerCase()));
+  if (state.sort){
+    const col = cat.columns.find(c => c.key === state.sort);
+    items = items.slice().sort((a, b) => {
+      const x = col.text ? 0 : mid(val(a, col)), y = col.text ? 0 : mid(val(b, col));
+      return (state.desc ? -1 : 1) * ((x ?? -Infinity) - (y ?? -Infinity));
+    });
+  }
+  const head = `<th data-sort="name">Material</th>` + cat.columns.map(c =>
+    `<th data-sort="${c.key}" class="${state.sort === c.key ? "sorted" + (state.desc ? " desc" : "") : ""}">${c.label}<small>${c.unit}</small></th>`).join("");
+  const rows = items.map(i => `<tr><td><strong>${i.name}</strong><span class="tag">${i.type}</span>${i.note ? `<span class="note">${i.note}</span>` : ""}</td>` +
+    cat.columns.map(c => `<td class="${c.derived ? "derived" : ""}">${fmt(val(i, c))}</td>`).join("") + `</tr>`).join("");
+
+  const chartCols = cat.columns.filter(c => c.chart);
+  const ck = state.chartKey[cat.id] || chartCols[0].key;
+  const ccol = cat.columns.find(c => c.key === ck);
+  const vals = items.map(i => val(i, ccol)).filter(v => v != null);
+  const max = Math.max(...vals.map(v => Array.isArray(v) ? v[1] : v), 0);
+  const bars = items.map(i => {
+    const v = val(i, ccol);
+    if (v == null) return "";
+    const lo = Array.isArray(v) ? v[0] : 0, hi = Array.isArray(v) ? v[1] : v;
+    const l = Array.isArray(v) ? lo / max * 100 : 0, w = Math.max((hi - lo) / max * 100, 0.5);
+    return `<div class="row"><span>${i.name.replace(/ \(.*$/, "")}</span><div class="track"><div class="range" style="left:${l}%;width:${w}%"></div></div><span class="val">${fmt(v)}</span></div>`;
+  }).join("");
+
+  document.getElementById("view").innerHTML = `
+    <section class="card">
+      <h2>${cat.name}</h2><p class="blurb">${cat.blurb}</p>
+      <div class="wrap"><table><thead><tr>${head}</tr></thead><tbody>${rows || `<tr><td colspan="9">No matches.</td></tr>`}</tbody></table></div>
+    </section>
+    <section class="card chart">
+      <h2>Compare</h2>
+      <h3>Property: <select id="ck">${chartCols.map(c => `<option value="${c.key}" ${c.key === ck ? "selected" : ""}>${c.label} (${c.unit})</option>`).join("")}</select></h3>
+      ${bars}
+    </section>`;
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest(".tab");
+  if (t){ state.cat = t.dataset.id; state.sort = null; render(); return; }
+  const th = e.target.closest("th[data-sort]");
+  if (th){
+    const k = th.dataset.sort;
+    if (k === "name"){ state.sort = null; } else { state.desc = state.sort === k ? !state.desc : true; state.sort = k; }
+    render();
+  }
+});
+document.addEventListener("change", e => { if (e.target.id === "ck"){ state.chartKey[state.cat] = e.target.value; render(); } });
+document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+render();
+</script>
+</body>
+</html>
