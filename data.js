@@ -18,6 +18,8 @@ const CATEGORIES = [
     items: [
       { name: "Water (DI)", type: "Water", rho: 997, cp: 4181, k: 0.607, mu: 0.89, range: "0 / 100", note: "Best thermal performance; conductive & corrosive if not treated." },
       { name: "EG/water 50/50 (vol.)", type: "Glycol", rho: 1065, cp: 3300, k: 0.40, mu: 3.9, range: "≈ −37 / 107", note: "Ethylene glycol; toxic. Good freeze protection." },
+      { name: "PG25 (25% PG / water, vol.)", type: "Glycol", rho: 1012, cp: 3900, k: 0.49, mu: 2.5, range: "≈ −10 / 101", note: "Common in liquid-cooled servers (e.g. PG25 loops); approximate, varies by inhibitor package." },
+      { name: "PG35 (35% PG / water, vol.)", type: "Glycol", rho: 1022, cp: 3800, k: 0.45, mu: 3.6, range: "≈ −16 / 102", note: "More freeze margin than PG25, with slightly worse heat transfer; approximate." },
       { name: "PG/water 50/50 (vol.)", type: "Glycol", rho: 1040, cp: 3600, k: 0.39, mu: 5.5, range: "≈ −33 / 106", note: "Propylene glycol; low toxicity, viscous when cold." },
       { name: "3M Novec 7100 (HFE-7100)", type: "Dielectric", rho: 1510, cp: 1183, k: 0.069, mu: 0.58, range: "−135 / 61", note: "Low-GWP dielectric; used in 2-phase & single-phase cooling." },
       { name: "3M Fluorinert FC-72", type: "Dielectric", rho: 1680, cp: 1100, k: 0.057, mu: 0.64, range: "−90 / 56", note: "Perfluorocarbon; high GWP, being phased out by 3M." },
@@ -62,7 +64,10 @@ const CATEGORIES = [
       { name: "Silicone thermal grease", type: "Grease", k: [1, 5], rho: [2500, 3300], cp: null, blt: "20–50", temp: "−40 to 150", note: "Low BLT, cheap; may pump out / dry out over thermal cycling." },
       { name: "Phase-change pad (e.g. Honeywell PTM7950)", type: "Phase change", k: 8.5, rho: 2650, cp: null, blt: "25–50", temp: "−40 to 125", note: "Datasheet bulk k; softens above ~45 °C, resists pump-out." },
       { name: "Silicone gap pad", type: "Gap pad", k: [1, 8], rho: [2000, 3200], cp: [800, 1100], blt: "500–5000", temp: "−40 to 200", note: "Compliant, easy to assemble; higher thermal resistance than grease." },
-      { name: "Gallium-based liquid metal (e.g. Conductonaut)", type: "Liquid metal", k: 73, rho: 6250, cp: null, blt: "20–50", temp: "10 to 140", note: "Datasheet k; electrically conductive, attacks aluminum." },
+      { name: "Thermal Grizzly Conductonaut", type: "Liquid metal", k: 73, rho: 6250, cp: null, blt: "20–50", temp: "10 to 140", note: "Datasheet k; Ga-In-Sn based, electrically conductive, attacks aluminum." },
+      { name: "Coollaboratory Liquid Ultra", type: "Liquid metal", k: 38.4, rho: null, cp: null, blt: "20–50", temp: "to 200+", note: "Datasheet k; Ga-based, electrically conductive, not for aluminum." },
+      { name: "EGaIn (eutectic Ga-In, 75.5/24.5 wt%)", type: "Liquid metal", k: 26.6, rho: 6250, cp: null, blt: "20–100", temp: "15.5 (melt) to >2000", note: "Literature k; forms an oxide skin; corrodes aluminum." },
+      { name: "Galinstan (Ga-In-Sn)", type: "Liquid metal", k: 16.5, rho: 6440, cp: 296, blt: "20–100", temp: "−19 (melt) to >1300", note: "Handbook-type value; vendor TIMs claim higher k due to formulation." },
       { name: "Indium foil / solder", type: "Metal", k: 86, rho: 7310, cp: 233, blt: "50–250", temp: "to 157 (melt)", note: "Low-resistance metallic TIM; needs wetting surfaces." },
       { name: "Thermal epoxy / adhesive", type: "Adhesive", k: [1, 3], rho: [2200, 3000], cp: null, blt: "30–100", temp: "−40 to 150", note: "Bonds and conducts; not reworkable." },
       { name: "Graphite sheet (e.g. PGS, in-plane)", type: "Graphite", k: [700, 1950], rho: [850, 2100], cp: 850, blt: "10–100", temp: "−40 to 400", note: "Very anisotropic: through-plane k only ~15–20 W/m·K." }
