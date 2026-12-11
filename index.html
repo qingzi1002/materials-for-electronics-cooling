@@ -62,8 +62,27 @@
 <footer>
   <p><strong>Notes:</strong> Values are typical/nominal near room temperature (20–25 °C) compiled from common handbook and manufacturer data; they vary with grade, temperature, composition and supplier. Ranges are shown as min–max. TIM numbers are bulk conductivity claims from datasheets; real interface resistance also depends on BLT, pressure and surface finish. Derived columns (ρ·cp, Prandtl number, diffusivity, k/ρ) are computed from the table values using range midpoints. Always check the supplier datasheet before design decisions.</p>
 </footer>
-<script src="data.js"></script>
 <script>
+// Data now lives in Supabase (tables: categories, materials). The publishable key is safe in the browser;
+// access is limited by Row Level Security (public read-only).
+const SUPABASE_URL = "https://akaltqenvcukzbewwouc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_g3ZNhClwzd4VtqIZQFnjZg_is0sO_Kc";
+let CATEGORIES = [];
+async function sb(path){
+  const r = await fetch(SUPABASE_URL + "/rest/v1/" + path, { headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY } });
+  if (!r.ok) throw new Error("Supabase " + r.status + ": " + await r.text());
+  return r.json();
+}
+async function loadData(){
+  const [cats, mats] = await Promise.all([
+    sb("categories?select=*&order=sort_order"),
+    sb("materials?select=*&order=sort_order")
+  ]);
+  return cats.map(c => ({
+    id: c.id, name: c.name, blurb: c.blurb, columns: c.columns,
+    items: mats.filter(m => m.category_id === c.id).map(m => ({ name: m.name, type: m.type, note: m.note, ...m.props }))
+  }));
+}
 const mid = v => v == null ? null : Array.isArray(v) ? (v[0] + v[1]) / 2 : v;
 function fmtNum(x){
   if (x == null || isNaN(x)) return "—";
@@ -91,7 +110,7 @@ function derive(item, key){
 }
 const val = (item, col) => col.derived ? derive(item, col.key) : item[col.key];
 
-let state = { cat: CATEGORIES[0].id, sort: null, desc: true, q: "", chartKey: {} };
+let state = { cat: null, sort: null, desc: true, q: "", chartKey: {} };
 
 function render(){
   const cat = CATEGORIES.find(c => c.id === state.cat);
@@ -147,7 +166,9 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("change", e => { if (e.target.id === "ck"){ state.chartKey[state.cat] = e.target.value; render(); } });
 document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; render(); });
-render();
+document.getElementById("view").innerHTML = '<p class="blurb">Loading…</p>';
+loadData().then(d => { CATEGORIES = d; state.cat = d[0].id; render(); })
+  .catch(err => { document.getElementById("view").innerHTML = '<p class="blurb">Failed to load data: ' + err.message + '</p>'; });
 </script>
 </body>
 </html>
